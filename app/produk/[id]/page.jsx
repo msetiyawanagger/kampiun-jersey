@@ -1,15 +1,66 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import TombolWhatsApp from "@/components/TombolWhatsApp";
-import CatatanBelumAktif from "@/components/CatatanBelumAktif";
-import { cariProdukContoh } from "@/lib/data-contoh";
+import { buatClientServer } from "@/lib/supabase/server";
 import { formatRupiah } from "@/lib/format";
 
-// US-02: halaman ini masih memakai data contoh.
-// Tugas peserta: ambil satu produk dari Supabase berdasarkan id, di sisi server.
+export const dynamic = "force-dynamic";
+
+const MAX_BIGINT = 9223372036854775807n;
+
+async function ambilDetailProduk(id) {
+  if (!/^\d+$/.test(id)) {
+    return { produk: null, pesanError: null };
+  }
+
+  const idNumerik = BigInt(id);
+  if (idNumerik < 1n || idNumerik > MAX_BIGINT) {
+    return { produk: null, pesanError: null };
+  }
+
+  try {
+    const supabase = buatClientServer();
+    const { data, error } = await supabase
+      .from("produk")
+      .select("id, nama, harga, deskripsi, foto_url, kategori")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (error) {
+      return {
+        produk: null,
+        pesanError:
+          "Gagal mengambil detail produk dari database. Periksa koneksi dan tabel produk di Supabase lalu coba muat ulang halaman.",
+      };
+    }
+
+    return { produk: data, pesanError: null };
+  } catch (err) {
+    const pesanError =
+      err instanceof Error && err.message.includes("Konfigurasi Supabase")
+        ? err.message
+        : "Gagal terhubung ke database Supabase. Periksa konfigurasi server lalu coba muat ulang halaman.";
+
+    return { produk: null, pesanError };
+  }
+}
+
 export default async function HalamanDetailProduk({ params }) {
   const { id } = await params;
-  const produk = cariProdukContoh(id);
+  const { produk, pesanError } = await ambilDetailProduk(id);
+
+  if (pesanError) {
+    return (
+      <div className="py-8 md:py-12">
+        <div
+          role="alert"
+          className="rounded-xl border border-bahaya bg-permukaan px-4 py-3 text-sm text-bahaya"
+        >
+          {pesanError}
+        </div>
+      </div>
+    );
+  }
 
   if (!produk) {
     notFound();
@@ -33,7 +84,6 @@ export default async function HalamanDetailProduk({ params }) {
         </p>
         <p className="max-w-prose leading-relaxed text-teks-lembut">{produk.deskripsi}</p>
         <TombolWhatsApp produk={produk} />
-        <CatatanBelumAktif>Tombol pesan belum berfungsi: lihat US-03.</CatatanBelumAktif>
       </div>
     </article>
   );
