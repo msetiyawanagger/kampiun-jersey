@@ -51,9 +51,13 @@ Klik Keluar: kembali ke halaman login.
 ## US-05 Ganti password
 
 **Prompt:**
+Baca docs/user-stories.md bagian US-05.
 
+Buat Server Action ganti password di app/admin/actions.js untuk admin yang sedang login, memakai Supabase Auth. Validasi di server: password baru minimal 8 karakter dan harus sama dengan konfirmasi. Tampilkan pesan berhasil atau pesan error yang jelas di halaman. Sambungkan ke form di app/admin/password/page.jsx tanpa mengubah tampilannya. Hapus CatatanBelumAktif dari halaman ini.
 **Hasil:**
-
+Login, buka menu Ganti password, isi password baru (minimal 8 karakter). Catat password barumu.
+Muncul pesan berhasil.
+Klik Keluar, coba login dengan password bawaan: gagal. Login dengan password baru: berhasil.
 **Perbaikan:**
 
 ## US-06 Proteksi halaman admin
